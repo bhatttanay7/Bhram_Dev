@@ -4,6 +4,7 @@ import { useAuth } from '../components/auth/AuthProvider.jsx'
 import SiteLayout from '../components/layout/SiteLayout.jsx'
 import AboutPage from '../pages/AboutPage/AboutPage.jsx'
 import AdminPage from '../pages/AdminPage/AdminPage.jsx'
+import ChatPage from '../pages/ChatPage/ChatPage.jsx'
 import ContactPage from '../pages/ContactPage/ContactPage.jsx'
 import HomePage from '../pages/HomePage/HomePage.jsx'
 import LoginPage from '../pages/LoginPage/LoginPage.jsx'
@@ -49,8 +50,9 @@ export default function App() {
       <Route path="/projects/:slug" element={<ProjectDetailPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/order-website" element={<OrderWebsitePage />} />
+      <Route path="/chat" element={<ChatPage />} />
       <Route path="/notifications" element={<NotificationsPage />} />
-      <Route path="/admin" element={<RequireAuth adminOnly><AdminPage /></RequireAuth>} />
+      <Route path="/admin/*" element={<RequireAuth adminOnly><AdminPage /></RequireAuth>} />
     </Route>
     <Route path="*" element={<UnknownRoute />} />
   </Routes>

@@ -1,6 +1,9 @@
 const projectSelect = `
   SELECT p.id, p.title, p.slug, p.summary, p.description, p.image_url, p.live_url, p.source_url,
-    p.featured, p.ecosystem, p.languages, p.how_it_works, p.development_story, p.blog_content, p.screenshots,
+    p.featured, p.ecosystem, p.project_type, p.deployment_platform, p.status, p.created_date,
+    p.target_audience, p.uses, p.key_features, p.architecture_summary,
+    p.challenges_and_solutions, p.future_improvements, p.metrics,
+    p.languages, p.how_it_works, p.development_story, p.blog_content, p.screenshots,
     COALESCE(json_agg(t.name ORDER BY t.sort_order) FILTER (WHERE t.id IS NOT NULL), '[]') AS technologies
   FROM projects p
   LEFT JOIN project_technologies pt ON pt.project_id = p.id

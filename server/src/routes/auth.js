@@ -1,4 +1,5 @@
 import { hashPassword, verifyPassword } from '../security/passwords.js'
+import { createNotification, describeClientContext, notifyAdmins } from '../services/notifications.js'
 
 const sessionCookie = 'bhram_session'
 const authRateLimit = { max: 8, timeWindow: '1 minute' }
@@ -59,8 +60,27 @@ export default async function authRoutes(app) {
          RETURNING id, full_name, mobile_number, email, role`,
         [fullName, mobileNumber, email, passwordHash],
       )
-      await startSession(reply, rows[0])
-      return reply.code(201).send({ user: publicUser(rows[0]) })
+      const user = rows[0]
+      const { time, ip } = describeClientContext(request)
+
+      await notifyAdmins(app.pg, {
+        category: 'registration',
+        title: 'New user registered',
+        body: `${fullName} (${email} · ${mobileNumber}) created an account on ${time}.`,
+        actionUrl: '/admin/users',
+        metadata: { registeredUserId: String(user.id), email, mobileNumber },
+      })
+
+      await createNotification(app.pg, {
+        userId: user.id,
+        category: 'security',
+        title: 'Welcome to Bhram Dev',
+        body: `Your account was created on ${time} from IP ${ip}. You will be notified here about sign-ins, messages, orders, and chat updates from Bhram.`,
+        actionUrl: '/notifications?tab=security',
+      })
+
+      await startSession(reply, user)
+      return reply.code(201).send({ user: publicUser(user) })
     } catch (error) {
       if (error.code === '23505') return reply.code(409).send({ error: 'An account with this email or mobile number already exists.' })
       app.log.error(error, 'Could not create account')
@@ -70,6 +90,7 @@ export default async function authRoutes(app) {
 
   app.post('/auth/login', { schema: loginSchema, config: { rateLimit: authRateLimit } }, async (request, reply) => {
     const email = request.body.email.trim().toLowerCase()
+    const { time, ip } = describeClientContext(request)
     try {
       const { rows } = await app.pg.query(
         `SELECT id, full_name, mobile_number, email, role, password_hash FROM users WHERE email = $1 LIMIT 1`,
@@ -77,8 +98,28 @@ export default async function authRoutes(app) {
       )
       const user = rows[0]
       if (!user || !(await verifyPassword(request.body.password, user.password_hash))) {
+        if (user) {
+          await createNotification(app.pg, {
+            userId: user.id,
+            category: 'security',
+            title: 'Failed sign-in attempt',
+            body: `Someone tried signing in to your account (${email}) on ${time} from IP ${ip} with an incorrect password.`,
+            actionUrl: '/notifications?tab=security',
+            metadata: { ip, outcome: 'failed' },
+          })
+        }
         return reply.code(401).send({ error: 'Email or password is incorrect.' })
       }
+
+      await createNotification(app.pg, {
+        userId: user.id,
+        category: 'security',
+        title: 'Successful sign-in',
+        body: `You signed in to your account on ${time} from IP ${ip}. If this wasn't you, contact Bhram right away.`,
+        actionUrl: '/notifications?tab=security',
+        metadata: { ip, outcome: 'success' },
+      })
+
       await startSession(reply, user)
       return { user: publicUser(user) }
     } catch (error) {

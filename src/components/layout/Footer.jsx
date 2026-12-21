@@ -1,4 +1,4 @@
-import { Facebook, Github, Instagram, Mail, Youtube } from 'lucide-react'
+import { Facebook, Github, Globe, Instagram, Linkedin, Mail, Share2, Twitter, Youtube } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { sitePages } from '../../app/sitePages.js'
@@ -6,7 +6,17 @@ import { getHomeData } from '../../services/portfolioApi.js'
 import './Footer.css'
 import { useAuth } from '../auth/AuthProvider.jsx'
 
-const socialIcons = { github: Github, mail: Mail, youtube: Youtube, instagram: Instagram, facebook: Facebook }
+const socialIcons = {
+  github: Github,
+  mail: Mail,
+  youtube: Youtube,
+  instagram: Instagram,
+  facebook: Facebook,
+  linkedin: Linkedin,
+  twitter: Twitter,
+  x: Twitter,
+  website: Globe,
+}
 const defaultSocials = ['github', 'mail', 'youtube', 'instagram', 'facebook'].map((platform) => ({ platform }))
 
 export default function Footer() {
@@ -15,8 +25,15 @@ export default function Footer() {
 
   useEffect(() => {
     let active = true
-    getHomeData().then((data) => { if (active && data.socialLinks?.length) setSocialLinks(data.socialLinks) }).catch(() => {})
-    return () => { active = false }
+    const load = () => {
+      getHomeData()
+        .then((data) => { if (active && Array.isArray(data.socialLinks)) setSocialLinks(data.socialLinks) })
+        .catch(() => {})
+    }
+    load()
+    const onUpdated = () => load()
+    window.addEventListener('bhram:socials-updated', onUpdated)
+    return () => { active = false; window.removeEventListener('bhram:socials-updated', onUpdated) }
   }, [])
 
   return <footer className="footer">
@@ -29,8 +46,21 @@ export default function Footer() {
       </nav>
       <div className="social-links" aria-label="Social accounts">
         {socialLinks.map(({ platform, url, username }) => {
-          const Icon = socialIcons[platform]
-          return Icon ? <a key={platform} href={url || `#${platform}`} aria-label={platform} title={username || platform}><Icon size={17} /></a> : null
+          const key = String(platform || '').toLowerCase()
+          const Icon = socialIcons[key] || Share2
+          const isExternal = url && /^https?:\/\//i.test(url)
+          return (
+            <a
+              key={platform}
+              href={url || `#${key}`}
+              target={isExternal ? '_blank' : undefined}
+              rel={isExternal ? 'noreferrer' : undefined}
+              aria-label={platform}
+              title={username ? `${platform} (${username})` : platform}
+            >
+              <Icon size={17} />
+            </a>
+          )
         })}
       </div>
       <div className="footer-bottom"><span>© {new Date().getFullYear()} Bhram Dev. All rights reserved.</span><span>Designed & built with care <span className="heart">♥</span></span></div>

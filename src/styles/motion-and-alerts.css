@@ -1,0 +1,139 @@
+/* Scroll-reveal animations: float cleanly from left, right, bottom, or scale and settle in place */
+.bhram-reveal {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-left { transform: translate3d(-44px, 0, 0); }
+.reveal-right { transform: translate3d(44px, 0, 0); }
+.reveal-up { transform: translate3d(0, 28px, 0); }
+.reveal-scale { transform: scale(0.95); }
+.bhram-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Smooth page mount animation */
+.site-main {
+  overflow-x: clip;
+  animation: bhramPageFade 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes bhramPageFade {
+  from { opacity: 0.01; }
+  to { opacity: 1; }
+}
+
+/* SweetAlert2 themed styling matching Bhram Dev palette */
+.bhram-swal-popup {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid rgba(var(--accent-rgb), 0.28) !important;
+  border-radius: 16px !important;
+  padding: 26px 26px 24px !important;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.45), 0 0 40px rgba(var(--accent-rgb), 0.08) !important;
+  font-family: 'DM Sans', sans-serif !important;
+}
+.bhram-swal-title {
+  color: var(--text) !important;
+  font: 700 21px/1.25 Manrope, sans-serif !important;
+  letter-spacing: -0.6px !important;
+}
+.bhram-swal-text {
+  color: var(--muted) !important;
+  font-size: 13px !important;
+  line-height: 1.75 !important;
+}
+.bhram-swal-popup .swal2-icon.swal2-info {
+  border-color: rgba(var(--accent-rgb), 0.6) !important;
+  color: var(--accent) !important;
+}
+.bhram-swal-popup .swal2-icon.swal2-question {
+  border-color: rgba(var(--accent-rgb), 0.6) !important;
+  color: var(--accent) !important;
+}
+.bhram-swal-popup .swal2-icon.swal2-warning {
+  border-color: rgba(245, 183, 78, 0.65) !important;
+  color: #f5b74e !important;
+}
+.bhram-swal-popup .swal2-close {
+  color: var(--muted) !important;
+}
+.bhram-swal-popup .swal2-close:hover {
+  color: var(--text) !important;
+}
+.bhram-swal-actions {
+  gap: 10px !important;
+  margin-top: 22px !important;
+}
+.bhram-swal-confirm,
+.bhram-swal-cancel,
+.bhram-swal-danger,
+.bhram-swal-deny {
+  padding: 10px 18px !important;
+  border-radius: 9px !important;
+  font: 600 12.5px 'DM Sans', sans-serif !important;
+  cursor: pointer !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+}
+.bhram-swal-confirm {
+  border: 0 !important;
+  background: var(--accent) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 22px rgba(var(--accent-rgb), 0.28) !important;
+}
+.bhram-swal-confirm:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 26px rgba(var(--accent-rgb), 0.42) !important;
+}
+.bhram-swal-cancel {
+  border: 1px solid var(--line) !important;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+.bhram-swal-cancel:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+.bhram-swal-danger {
+  border: 1px solid rgba(255, 118, 118, 0.45) !important;
+  background: rgba(255, 92, 92, 0.18) !important;
+  color: #ff9c9c !important;
+}
+.bhram-swal-danger:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 92, 92, 0.28) !important;
+}
+
+/* Sonner toast styling */
+[data-sonner-toaster] [data-sonner-toast] {
+  font-family: 'DM Sans', sans-serif !important;
+  background: var(--surface) !important;
+  border: 1px solid rgba(var(--accent-rgb), 0.28) !important;
+  color: var(--text) !important;
+  border-radius: 11px !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35) !important;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type='success'] {
+  border-color: rgba(75, 214, 165, 0.42) !important;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type='error'] {
+  border-color: rgba(255, 118, 118, 0.45) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bhram-reveal,
+  .reveal-left,
+  .reveal-right,
+  .reveal-up,
+  .reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .site-main {
+    animation: none !important;
+  }
+}
+

@@ -1,8 +1,10 @@
 import { ArrowRight, ArrowUpRight, Layers3, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getProjects } from '../../services/portfolioApi.js'
+import CountUp from '../../components/ui/CountUp.jsx'
 import Pagination from '../../components/ui/Pagination.jsx'
+import Reveal from '../../components/ui/Reveal.jsx'
+import { getProjects } from '../../services/portfolioApi.js'
 import '../../components/ui/content-browser.css'
 import './projects.css'
 
@@ -31,10 +33,17 @@ export default function ProjectsPage() {
 
   return <main className="projects-page shell">
     <header className="projects-heading">
-      <div className="section-kicker"><span>02</span> SELECTED WORK</div>
+      <Reveal from="left" immediate>
+        <div className="section-kicker"><span>02</span> SELECTED WORK</div>
+      </Reveal>
       <div className="projects-title-row">
-        <div><h1>Projects with<br /><span className="gradient-text">a purpose.</span></h1><p>A closer look at the applications I build, the ideas behind them, and the tools that bring them to life.</p></div>
-        <span className="projects-count"><Layers3 size={20} /> <b>{String(projects.length).padStart(2, '0')}</b><small>PROJECTS</small></span>
+        <Reveal from="left" immediate delay={60}>
+          <h1>Projects with<br /><span className="gradient-text">a purpose.</span></h1>
+          <p>A closer look at the applications I build, the ideas behind them, and the tools that bring them to life.</p>
+        </Reveal>
+        <Reveal from="right" immediate delay={90} as="span" className="projects-count">
+          <Layers3 size={20} /> <b><CountUp value={projects.length} padStart={2} duration={850} /></b><small>PROJECTS</small>
+        </Reveal>
       </div>
     </header>
 
@@ -43,13 +52,13 @@ export default function ProjectsPage() {
     {!isLoading && !error && projects.length === 0 && <div className="projects-state">The first project is on its way.</div>}
 
     {!isLoading && !error && projects.length > 0 && <>
-      <div className="projects-browser">
+      <Reveal from="up" className="projects-browser">
         <label className="content-search"><Search size={15} /><input type="search" value={search} placeholder="Find a project…" aria-label="Search projects" onChange={(event) => { setSearch(event.target.value); setPage(1) }} /></label>
-        <span className="projects-page-count">{matchingProjects.length} {matchingProjects.length === 1 ? 'project' : 'projects'} · 2 per page</span>
-      </div>
+        <span className="projects-page-count"><CountUp value={matchingProjects.length} duration={650} /> {matchingProjects.length === 1 ? 'project' : 'projects'} · 2 per page</span>
+      </Reveal>
       {matchingProjects.length === 0 ? <div className="projects-state">No projects match “{search}”.</div> : <>
       <section className="projects-grid" aria-label="Project list">
-      {pageProjects.map((project, index) => <article className="project-card" key={project.id}>
+      {pageProjects.map((project, index) => <Reveal from={index % 2 === 0 ? 'left' : 'right'} delay={index * 90} as="article" className="project-card" key={project.id}>
         <Link className="project-card-image" to={`/projects/${project.slug}`} aria-label={`View ${project.title} details`}>
           {project.image_url ? <img src={project.image_url} alt={`${project.title} cover`} loading={index > 1 ? 'lazy' : 'eager'} /> : <div className="project-image-fallback"><span>BD<span>.</span></span></div>}
           <span className="project-image-index">{String((currentPage - 1) * PROJECTS_PER_PAGE + index + 1).padStart(2, '0')} / {String(matchingProjects.length).padStart(2, '0')}</span>
@@ -62,7 +71,7 @@ export default function ProjectsPage() {
           <div className="project-card-tech">{(project.technologies || []).slice(0, 5).map((technology) => <span key={technology}>{technology}</span>)}</div>
           <Link className="project-details-link" to={`/projects/${project.slug}`}>Explore case study <ArrowRight size={15} /></Link>
         </div>
-      </article>)}
+      </Reveal>)}
       </section>
       <Pagination page={currentPage} pageCount={pageCount} onPageChange={setPage} label="project" />
       </>}

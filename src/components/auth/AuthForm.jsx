@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './AuthProvider.jsx'
 import { loginAccount, registerAccount } from '../../services/portfolioApi.js'
+import { toast } from '../../utils/alerts.js'
 import './auth.css'
 
 const blankValues = { fullName: '', mobileNumber: '+91', email: '', password: '' }
@@ -31,9 +32,11 @@ export default function AuthForm({ mode }) {
         : { email: values.email, password: values.password }
       const result = isRegister ? await registerAccount(details) : await loginAccount(details)
       setUser(result.user)
+      toast.success(isRegister ? `Account created! Welcome, ${result.user.fullName}.` : `Logged in successfully! Welcome back, ${result.user.fullName}.`)
       navigate(location.state?.from?.pathname || '/', { replace: true })
     } catch (error) {
       setStatus({ type: 'error', message: error.message })
+      toast.error(error.message)
     } finally {
       setIsSubmitting(false)
     }
