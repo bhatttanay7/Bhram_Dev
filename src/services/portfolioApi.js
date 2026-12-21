@@ -1,10 +1,15 @@
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
-async function request(path, options) {
+async function request(path, options = {}) {
+  const hasBody = options.body !== undefined && options.body !== null
+  const headers = {
+    ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+    ...options.headers,
+  }
   const response = await fetch(`${API_BASE}/api${path}`, {
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
     ...options,
+    headers,
   })
   const data = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`)
@@ -42,13 +47,22 @@ export const sendChatMessage = (body) => request('/chat/messages', { method: 'PO
 // Admin portal APIs
 export const getAdminStats = () => request('/admin/stats')
 export const getAdminUsers = () => request('/admin/users')
+
 export const getAdminMessages = () => request('/admin/messages')
 export const replyAdminMessage = (id, reply) => request(`/admin/messages/${encodeURIComponent(id)}/reply`, { method: 'POST', body: JSON.stringify({ reply }) })
-export const getAdminOrders = () => request('/admin/orders')
+export const markAdminMessageRead = (id) => request(`/admin/messages/${encodeURIComponent(id)}/read`, { method: 'PATCH', body: JSON.stringify({}) })
+export const markAllAdminMessagesRead = () => request('/admin/messages/read-all', { method: 'POST', body: JSON.stringify({}) })
+export const deleteAdminMessage = (id) => request(`/admin/messages/${encodeURIComponent(id)}`, { method: 'DELETE' })
+export const clearAdminMessages = () => request('/admin/messages', { method: 'DELETE' })
+
+export const getAdminOrders = (status) => request(`/admin/orders${status ? `?status=${encodeURIComponent(status)}` : ''}`)
 export const decideAdminOrder = (id, status, note) => request(`/admin/orders/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status, ...(note ? { note } : {}) }) })
+export const clearAdminOrderChat = (id) => request(`/admin/orders/${encodeURIComponent(id)}/chat`, { method: 'DELETE' })
+
 export const getAdminChatThreads = () => request('/admin/chat/threads')
 export const getAdminChatMessages = (clientUserId) => request(`/admin/chat/${encodeURIComponent(clientUserId)}`)
 export const sendAdminChatMessage = (clientUserId, body) => request(`/admin/chat/${encodeURIComponent(clientUserId)}`, { method: 'POST', body: JSON.stringify({ body }) })
+
 export const getAdminSocialLinks = () => request('/admin/social-links')
 export const createAdminSocialLink = (payload) => request('/admin/social-links', { method: 'POST', body: JSON.stringify(payload) })
 export const updateAdminSocialLink = (id, payload) => request(`/admin/social-links/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(payload) })

@@ -126,6 +126,78 @@ export async function confirmDeleteSocialLink(platform) {
   return result.isConfirmed
 }
 
+export async function confirmDeleteMessage() {
+  const result = await baseSwal.fire({
+    icon: 'warning',
+    title: 'Delete contact message?',
+    text: 'This message will be permanently deleted from the inbox.',
+    showCancelButton: true,
+    confirmButtonText: 'Delete',
+    cancelButtonText: 'Cancel',
+    customClass: {
+      popup: 'bhram-swal-popup',
+      title: 'bhram-swal-title',
+      htmlContainer: 'bhram-swal-text',
+      confirmButton: 'bhram-swal-danger',
+      cancelButton: 'bhram-swal-cancel',
+      actions: 'bhram-swal-actions',
+    },
+  })
+  return result.isConfirmed
+}
+
+export async function confirmClearMessages() {
+  const result = await baseSwal.fire({
+    icon: 'warning',
+    title: 'Clear all contact messages?',
+    text: 'Every message in the Contact Messages inbox will be permanently deleted.',
+    showCancelButton: true,
+    confirmButtonText: 'Clear all',
+    cancelButtonText: 'Cancel',
+    customClass: {
+      popup: 'bhram-swal-popup',
+      title: 'bhram-swal-title',
+      htmlContainer: 'bhram-swal-text',
+      confirmButton: 'bhram-swal-danger',
+      cancelButton: 'bhram-swal-cancel',
+      actions: 'bhram-swal-actions',
+    },
+  })
+  return result.isConfirmed
+}
+
+export async function confirmMarkOrderCompleted(title) {
+  const result = await baseSwal.fire({
+    icon: 'question',
+    title: 'Mark order as completed?',
+    text: `"${title}" will move to Completed Orders and the client's conversation will be removed from active Client Chat.`,
+    showCancelButton: true,
+    confirmButtonText: 'Mark as Completed',
+    cancelButtonText: 'Cancel',
+  })
+  return result.isConfirmed
+}
+
+export async function confirmClearOrderChat(clientName) {
+  const result = await baseSwal.fire({
+    icon: 'warning',
+    title: 'Clear chat history?',
+    text: `All chat messages with ${clientName} will be permanently deleted.`,
+    showCancelButton: true,
+    confirmButtonText: 'Clear chat',
+    cancelButtonText: 'Cancel',
+    customClass: {
+      popup: 'bhram-swal-popup',
+      title: 'bhram-swal-title',
+      htmlContainer: 'bhram-swal-text',
+      confirmButton: 'bhram-swal-danger',
+      cancelButton: 'bhram-swal-cancel',
+      actions: 'bhram-swal-actions',
+    },
+  })
+  return result.isConfirmed
+}
+
 export async function confirmOrderDecision(status, title) {
   const approving = status === 'approved'
   const result = await baseSwal.fire({

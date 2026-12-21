@@ -1,9 +1,13 @@
 import {
+  Check,
+  CheckCheck,
   CheckCircle2,
+  ClipboardCheck,
   Eye,
   EyeOff,
   Mail,
   MessageCircle,
+  PackageCheck,
   Plus,
   Save,
   Send,
@@ -16,8 +20,11 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import {
+  clearAdminMessages,
+  clearAdminOrderChat,
   createAdminSocialLink,
   decideAdminOrder,
+  deleteAdminMessage,
   deleteAdminSocialLink,
   getAdminChatMessages,
   getAdminChatThreads,
@@ -26,13 +33,23 @@ import {
   getAdminSocialLinks,
   getAdminStats,
   getAdminUsers,
+  markAdminMessageRead,
+  markAllAdminMessagesRead,
   replyAdminMessage,
   sendAdminChatMessage,
   updateAdminSocialLink,
 } from '../../services/portfolioApi.js'
 import CountUp from '../../components/ui/CountUp.jsx'
 import Reveal from '../../components/ui/Reveal.jsx'
-import { confirmDeleteSocialLink, confirmOrderDecision, toast } from '../../utils/alerts.js'
+import {
+  confirmClearMessages,
+  confirmClearOrderChat,
+  confirmDeleteMessage,
+  confirmDeleteSocialLink,
+  confirmMarkOrderCompleted,
+  confirmOrderDecision,
+  toast,
+} from '../../utils/alerts.js'
 import './admin-orders.css'
 
 const projectLabels = {
@@ -93,12 +110,12 @@ function UsersSection() {
 function MessagesSection({ onChange }) {
   const [messages, setMessages] = useState([])
   const [drafts, setDrafts] = useState({})
-  const [busyId, setBusyId] = useState(null)
-  const [feedback, setFeedback] = useState({})
+  const [busyKey, setBusyKey] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const load = useCallback(() => {
+    setError('')
     getAdminMessages()
       .then(({ messages: rows }) => setMessages(rows || []))
       .catch((err) => setError(err.message))
@@ -107,39 +124,118 @@ function MessagesSection({ onChange }) {
 
   useEffect(() => { load() }, [load])
 
+  const unreadCount = messages.filter((m) => m.status === 'new').length
+
   async function handleReply(id) {
     const reply = (drafts[id] || '').trim()
     if (!reply) return
-    setBusyId(id)
-    setFeedback((f) => ({ ...f, [id]: null }))
+    setBusyKey(`reply-${id}`)
     try {
       await replyAdminMessage(id, reply)
       setDrafts((d) => ({ ...d, [id]: '' }))
-      setFeedback((f) => ({ ...f, [id]: { ok: true, text: 'Reply saved and user notified.' } }))
       toast.success('Reply sent and user notified!')
       load()
       onChange?.()
     } catch (err) {
-      setFeedback((f) => ({ ...f, [id]: { ok: false, text: err.message } }))
       toast.error(err.message)
     } finally {
-      setBusyId(null)
+      setBusyKey(null)
+    }
+  }
+
+  async function handleMarkRead(id) {
+    setBusyKey(`read-${id}`)
+    try {
+      await markAdminMessageRead(id)
+      toast.success('Message marked as read.')
+      load()
+      onChange?.()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setBusyKey(null)
+    }
+  }
+
+  async function handleMarkAllRead() {
+    setBusyKey('read-all')
+    try {
+      await markAllAdminMessagesRead()
+      toast.success('All messages marked as read.')
+      load()
+      onChange?.()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setBusyKey(null)
+    }
+  }
+
+  async function handleDelete(id) {
+    const confirmed = await confirmDeleteMessage()
+    if (!confirmed) return
+    setBusyKey(`del-${id}`)
+    try {
+      await deleteAdminMessage(id)
+      toast.success('Message deleted.')
+      load()
+      onChange?.()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setBusyKey(null)
+    }
+  }
+
+  async function handleClearAll() {
+    const confirmed = await confirmClearMessages()
+    if (!confirmed) return
+    setBusyKey('clear-all')
+    try {
+      const res = await clearAdminMessages()
+      toast.success(`Cleared ${res.deleted ?? 0} contact messages.`)
+      load()
+      onChange?.()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setBusyKey(null)
     }
   }
 
   return (
     <div className="admin-section">
-      <div className="admin-section-head">
-        <span className="section-kicker"><span>02</span> CONTACT INBOX</span>
-        <h1>Contact messages<span className="gradient-text">.</span></h1>
-        <p className="admin-orders-intro">Every message sent from the Contact page along with full sender details and direct reply.</p>
+      <div className="admin-section-header-row">
+        <div className="admin-section-head">
+          <span className="section-kicker"><span>02</span> CONTACT INBOX</span>
+          <h1>Contact messages<span className="gradient-text">.</span></h1>
+          <p className="admin-orders-intro">Every message sent from the Contact page with sender details, reply, read tracking, delete, and clear all.</p>
+        </div>
+        <div className="admin-toolbar-actions">
+          <button
+            type="button"
+            className="admin-toolbar-btn"
+            disabled={busyKey !== null || unreadCount === 0}
+            onClick={handleMarkAllRead}
+          >
+            <CheckCheck size={14} /> Mark all as read
+          </button>
+          <button
+            type="button"
+            className="admin-reject-btn"
+            disabled={busyKey !== null || messages.length === 0}
+            onClick={handleClearAll}
+          >
+            <Trash2 size={14} /> Clear All
+          </button>
+        </div>
       </div>
       {loading && <p className="admin-orders-message">Loading messages…</p>}
       {error && <p className="admin-orders-message admin-orders-error" role="alert">{error}</p>}
       {!loading && !error && messages.length === 0 && <p className="admin-orders-message">No contact messages yet.</p>}
       <div className="admin-order-list">
         {messages.map((item) => (
-          <article className="admin-order-card" key={item.id}>
+          <article className={`admin-order-card ${item.status === 'new' ? 'is-unread-card' : ''}`} key={item.id}>
             <header>
               <div>
                 <span className="admin-order-id">MESSAGE #{item.id} · {new Date(item.createdAt).toLocaleString('en-IN')}</span>
@@ -170,15 +266,32 @@ function MessagesSection({ onChange }) {
               <button
                 type="button"
                 className="button button-primary admin-small-btn"
-                disabled={busyId === item.id || !(drafts[item.id] || '').trim()}
+                disabled={busyKey === `reply-${item.id}` || !(drafts[item.id] || '').trim()}
                 onClick={() => handleReply(item.id)}
               >
-                <Send size={14} /> {busyId === item.id ? 'Sending…' : 'Reply'}
+                <Send size={14} /> {busyKey === `reply-${item.id}` ? 'Sending…' : 'Reply'}
               </button>
             </div>
-            {feedback[item.id] && (
-              <p className={`admin-feedback ${feedback[item.id].ok ? 'is-ok' : 'is-err'}`}>{feedback[item.id].text}</p>
-            )}
+            <div className="admin-msg-meta-actions">
+              {item.status === 'new' && (
+                <button
+                  type="button"
+                  className="admin-toggle-btn"
+                  disabled={busyKey === `read-${item.id}`}
+                  onClick={() => handleMarkRead(item.id)}
+                >
+                  <Check size={14} /> Mark as read
+                </button>
+              )}
+              <button
+                type="button"
+                className="admin-reject-btn"
+                disabled={busyKey === `del-${item.id}`}
+                onClick={() => handleDelete(item.id)}
+              >
+                <Trash2 size={14} /> Delete
+              </button>
+            </div>
           </article>
         ))}
       </div>
@@ -186,40 +299,119 @@ function MessagesSection({ onChange }) {
   )
 }
 
-function OrdersSection({ onChange }) {
+function OrderDetailsCard({ item, children }) {
+  return (
+    <article className="admin-order-card">
+      <header>
+        <div>
+          <span className="admin-order-id">ORDER #{item.id} · {new Date(item.createdAt).toLocaleString('en-IN')}</span>
+          <h2>{item.title}</h2>
+        </div>
+        <span className={`admin-order-status status-${item.status}`}>{item.status}</span>
+      </header>
+      <p className="admin-order-type">{projectLabels[item.projectType] || item.projectType} · Starting charge ₹{(item.approximateChargeInr || 0).toLocaleString('en-IN')}</p>
+      <p className="admin-order-description">{item.description}</p>
+      <dl>
+        <div><dt>Client</dt><dd>{item.clientName} (User #{item.userId})</dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${item.clientEmail}`}>{item.clientEmail}</a></dd></div>
+        <div><dt>Mobile</dt><dd>{item.clientMobile || 'Not provided'}</dd></div>
+        <div><dt>Expected budget</dt><dd>{item.budgetInr ? `₹${item.budgetInr.toLocaleString('en-IN')}` : 'Not specified'}</dd></div>
+      </dl>
+      <section>
+        <h3>Requested features</h3>
+        {item.requestedFeatures?.length
+          ? <ul>{item.requestedFeatures.map((feature, index) => <li key={`${feature}-${index}`}>{feature}</li>)}</ul>
+          : <p>None listed</p>}
+      </section>
+      {item.referenceUrl && <p className="admin-order-reference">Reference: <a href={item.referenceUrl} target="_blank" rel="noreferrer">{item.referenceUrl}</a></p>}
+      {item.termsAcceptedAt && <p className="admin-order-reference">Terms accepted: {new Date(item.termsAcceptedAt).toLocaleString('en-IN')}</p>}
+      {item.decidedAt && <p className="admin-order-reference">Reviewed: {new Date(item.decidedAt).toLocaleString('en-IN')}</p>}
+      {item.completedAt && <p className="admin-order-reference">Completed: {new Date(item.completedAt).toLocaleString('en-IN')}</p>}
+      {item.chatClearedAt && <p className="admin-order-reference">Chat cleared: {new Date(item.chatClearedAt).toLocaleString('en-IN')}</p>}
+      {item.adminNote && (
+        <div className="admin-saved-reply">
+          <span>Decision note</span>
+          <p>{item.adminNote}</p>
+        </div>
+      )}
+      {children}
+    </article>
+  )
+}
+
+function OrdersSection({ mode = 'pending', onChange }) {
   const [requests, setRequests] = useState([])
   const [notes, setNotes] = useState({})
   const [busyId, setBusyId] = useState(null)
-  const [feedback, setFeedback] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  const copy = {
+    pending: {
+      num: '03', kicker: 'PENDING REVIEW', title: 'Website orders',
+      intro: 'Approve or reject incoming orders. Approved orders move to Approved Orders and Rejected orders move to Rejected Orders.',
+      empty: 'No pending website orders right now.',
+    },
+    approved: {
+      num: '04', kicker: 'IN PROGRESS', title: 'Approved orders',
+      intro: 'Accepted projects with active Client Chat. Click Mark as Completed when finished to archive the order and remove its chat.',
+      empty: 'No approved orders yet.',
+    },
+    rejected: {
+      num: '05', kicker: 'ARCHIVE', title: 'Rejected orders',
+      intro: 'Read-only record of website orders that were declined.',
+      empty: 'No rejected orders.',
+    },
+    completed: {
+      num: '06', kicker: 'DELIVERED', title: 'Completed orders',
+      intro: 'Finished projects removed from active Client Chat. You can clear their saved chat history anytime.',
+      empty: 'No completed orders yet.',
+    },
+  }[mode]
+
   const load = useCallback(() => {
-    getAdminOrders()
+    setLoading(true)
+    setError('')
+    getAdminOrders(mode)
       .then(({ requests: incoming }) => setRequests(incoming || []))
       .catch((reason) => setError(reason.message))
       .finally(() => setLoading(false))
-  }, [])
+  }, [mode])
 
   useEffect(() => { load() }, [load])
 
   async function handleDecision(id, status, title) {
-    const confirmed = await confirmOrderDecision(status, title)
+    const confirmed = status === 'completed'
+      ? await confirmMarkOrderCompleted(title)
+      : await confirmOrderDecision(status, title)
     if (!confirmed) return
+
     setBusyId(`${id}-${status}`)
-    setFeedback((f) => ({ ...f, [id]: null }))
     try {
       await decideAdminOrder(id, status, (notes[id] || '').trim())
       setNotes((n) => ({ ...n, [id]: '' }))
-      const msg = status === 'approved'
-        ? 'Order approved! Chat with Bhram is now unlocked for this user.'
-        : 'Order rejected and user notified.'
-      setFeedback((f) => ({ ...f, [id]: { ok: true, text: msg } }))
-      toast.success(msg)
+      if (status === 'approved') toast.success('Order approved! Moved to Approved Orders & chat unlocked.')
+      else if (status === 'rejected') toast.success('Order rejected and moved to Rejected Orders.')
+      else toast.success('Order marked as completed & removed from Client Chat.')
       load()
       onChange?.()
     } catch (err) {
-      setFeedback((f) => ({ ...f, [id]: { ok: false, text: err.message } }))
+      toast.error(err.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  async function handleClearChat(item) {
+    const confirmed = await confirmClearOrderChat(item.clientName)
+    if (!confirmed) return
+    setBusyId(`clear-chat-${item.id}`)
+    try {
+      const res = await clearAdminOrderChat(item.id)
+      toast.success(`Cleared ${res.deleted ?? 0} chat messages for ${item.clientName}.`)
+      load()
+      onChange?.()
+    } catch (err) {
       toast.error(err.message)
     } finally {
       setBusyId(null)
@@ -229,75 +421,77 @@ function OrdersSection({ onChange }) {
   return (
     <div className="admin-section">
       <div className="admin-section-head">
-        <span className="section-kicker"><span>03</span> WEBSITE ORDERS</span>
-        <h1>Website orders<span className="gradient-text">.</span></h1>
-        <p className="admin-orders-intro">Approve or reject requests. Approving an order automatically unlocks Chat with Bhram for that user.</p>
+        <span className="section-kicker"><span>{copy.num}</span> {copy.kicker}</span>
+        <h1>{copy.title}<span className="gradient-text">.</span></h1>
+        <p className="admin-orders-intro">{copy.intro}</p>
       </div>
-      {loading && <p className="admin-orders-message">Loading project requests…</p>}
+      {loading && <p className="admin-orders-message">Loading orders…</p>}
       {error && <p className="admin-orders-message admin-orders-error" role="alert">{error}</p>}
-      {!loading && !error && requests.length === 0 && <p className="admin-orders-message">No project requests have been submitted yet.</p>}
+      {!loading && !error && requests.length === 0 && <p className="admin-orders-message">{copy.empty}</p>}
       <div className="admin-order-list">
         {requests.map((item) => (
-          <article className="admin-order-card" key={item.id}>
-            <header>
-              <div>
-                <span className="admin-order-id">ORDER #{item.id} · {new Date(item.createdAt).toLocaleString('en-IN')}</span>
-                <h2>{item.title}</h2>
-              </div>
-              <span className={`admin-order-status status-${item.status}`}>{item.status}</span>
-            </header>
-            <p className="admin-order-type">{projectLabels[item.projectType] || item.projectType} · Starting charge ₹{(item.approximateChargeInr || 0).toLocaleString('en-IN')}</p>
-            <p className="admin-order-description">{item.description}</p>
-            <dl>
-              <div><dt>Client</dt><dd>{item.clientName} (User #{item.userId})</dd></div>
-              <div><dt>Email</dt><dd><a href={`mailto:${item.clientEmail}`}>{item.clientEmail}</a></dd></div>
-              <div><dt>Mobile</dt><dd>{item.clientMobile || 'Not provided'}</dd></div>
-              <div><dt>Expected budget</dt><dd>{item.budgetInr ? `₹${item.budgetInr.toLocaleString('en-IN')}` : 'Not specified'}</dd></div>
-            </dl>
-            <section>
-              <h3>Requested features</h3>
-              {item.requestedFeatures?.length
-                ? <ul>{item.requestedFeatures.map((feature, index) => <li key={`${feature}-${index}`}>{feature}</li>)}</ul>
-                : <p>None listed</p>}
-            </section>
-            {item.referenceUrl && <p className="admin-order-reference">Reference: <a href={item.referenceUrl} target="_blank" rel="noreferrer">{item.referenceUrl}</a></p>}
-            {item.termsAcceptedAt && <p className="admin-order-reference">Terms accepted: {new Date(item.termsAcceptedAt).toLocaleString('en-IN')}</p>}
-            {item.adminNote && (
-              <div className="admin-saved-reply">
-                <span>Saved decision note {item.decidedAt ? `· ${new Date(item.decidedAt).toLocaleString('en-IN')}` : ''}</span>
-                <p>{item.adminNote}</p>
+          <OrderDetailsCard key={item.id} item={item}>
+            {mode === 'pending' && (
+              <div className="admin-decision-panel">
+                <input
+                  type="text"
+                  placeholder="Optional note to include in the user's notification…"
+                  value={notes[item.id] || ''}
+                  onChange={(e) => setNotes((n) => ({ ...n, [item.id]: e.target.value }))}
+                />
+                <div className="admin-decision-buttons">
+                  <button
+                    type="button"
+                    className="admin-approve-btn"
+                    disabled={busyId !== null}
+                    onClick={() => handleDecision(item.id, 'approved', item.title)}
+                  >
+                    <CheckCircle2 size={15} /> {busyId === `${item.id}-approved` ? 'Approving…' : 'Approve'}
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-reject-btn"
+                    disabled={busyId !== null}
+                    onClick={() => handleDecision(item.id, 'rejected', item.title)}
+                  >
+                    <XCircle size={15} /> {busyId === `${item.id}-rejected` ? 'Rejecting…' : 'Reject'}
+                  </button>
+                </div>
               </div>
             )}
-            <div className="admin-decision-panel">
-              <input
-                type="text"
-                placeholder="Optional note to include in the user's notification…"
-                value={notes[item.id] || ''}
-                onChange={(e) => setNotes((n) => ({ ...n, [item.id]: e.target.value }))}
-              />
-              <div className="admin-decision-buttons">
+
+            {mode === 'approved' && (
+              <div className="admin-decision-panel">
+                <span className="admin-order-reference" style={{ margin: 0, flex: 1 }}>
+                  Completing this order removes the thread from Client Chat and moves it to Completed Orders.
+                </span>
                 <button
                   type="button"
-                  className="admin-approve-btn"
+                  className="button button-primary admin-small-btn"
                   disabled={busyId !== null}
-                  onClick={() => handleDecision(item.id, 'approved', item.title)}
+                  onClick={() => handleDecision(item.id, 'completed', item.title)}
                 >
-                  <CheckCircle2 size={15} /> {busyId === `${item.id}-approved` ? 'Approving…' : 'Approve'}
+                  <PackageCheck size={15} /> {busyId === `${item.id}-completed` ? 'Completing…' : 'Mark as Completed'}
                 </button>
+              </div>
+            )}
+
+            {mode === 'completed' && (
+              <div className="admin-decision-panel">
+                <span className="admin-order-reference" style={{ margin: 0, flex: 1 }}>
+                  Saved chat messages for {item.clientName}: <strong>{item.chatMessageCount ?? 0}</strong>
+                </span>
                 <button
                   type="button"
                   className="admin-reject-btn"
-                  disabled={busyId !== null}
-                  onClick={() => handleDecision(item.id, 'rejected', item.title)}
+                  disabled={busyId !== null || !(item.chatMessageCount > 0)}
+                  onClick={() => handleClearChat(item)}
                 >
-                  <XCircle size={15} /> {busyId === `${item.id}-rejected` ? 'Rejecting…' : 'Reject'}
+                  <Trash2 size={14} /> {busyId === `clear-chat-${item.id}` ? 'Clearing…' : 'Clear chat'}
                 </button>
               </div>
-            </div>
-            {feedback[item.id] && (
-              <p className={`admin-feedback ${feedback[item.id].ok ? 'is-ok' : 'is-err'}`}>{feedback[item.id].text}</p>
             )}
-          </article>
+          </OrderDetailsCard>
         ))}
       </div>
     </div>
@@ -318,10 +512,14 @@ function AdminChatSection({ onChange }) {
   const loadThreads = useCallback(() => {
     getAdminChatThreads()
       .then(({ threads: rows }) => {
-        setThreads(rows || [])
-        if (!activeClientId && rows?.length) {
-          const id = String(rows[0].clientUserId)
-          setActiveClientId(id)
+        const list = rows || []
+        setThreads(list)
+        if (activeClientId && !list.some((t) => String(t.clientUserId) === activeClientId)) {
+          setActiveClientId(list[0] ? String(list[0].clientUserId) : '')
+          setClientInfo(null)
+          setMessages([])
+        } else if (!activeClientId && list.length) {
+          setActiveClientId(String(list[0].clientUserId))
         }
       })
       .catch((err) => setError(err.message))
@@ -366,6 +564,7 @@ function AdminChatSection({ onChange }) {
       window.setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), 40)
     } catch (err) {
       setError(err.message)
+      toast.error(err.message)
     } finally {
       setSending(false)
     }
@@ -374,14 +573,14 @@ function AdminChatSection({ onChange }) {
   return (
     <div className="admin-section">
       <div className="admin-section-head">
-        <span className="section-kicker"><span>04</span> CLIENT CHAT</span>
+        <span className="section-kicker"><span>07</span> CLIENT CHAT</span>
         <h1>Client conversations<span className="gradient-text">.</span></h1>
-        <p className="admin-orders-intro">Chat directly with every client whose order you approved. Every text notifies them as Bhram.</p>
+        <p className="admin-orders-intro">Chat with clients whose orders are approved. Completed orders are automatically removed from this list.</p>
       </div>
       {error && <p className="admin-orders-message admin-orders-error" role="alert">{error}</p>}
       <div className="admin-chat-shell">
         <aside className="admin-chat-list">
-          {threads.length === 0 && <p className="admin-chat-empty-list">Approve a website order to unlock chat with a client.</p>}
+          {threads.length === 0 && <p className="admin-chat-empty-list">No active chats. Approve a website order to unlock chat with a client.</p>}
           {threads.map((t) => {
             const id = String(t.clientUserId)
             return (
@@ -562,7 +761,7 @@ function SocialLinksSection({ onChange }) {
   return (
     <div className="admin-section">
       <div className="admin-section-head">
-        <span className="section-kicker"><span>05</span> SOCIAL ACCOUNTS</span>
+        <span className="section-kicker"><span>08</span> SOCIAL ACCOUNTS</span>
         <h1>Social links<span className="gradient-text">.</span></h1>
         <p className="admin-orders-intro">Add, edit, reorder, hide, or remove the social links displayed in the site footer. Changes update live.</p>
       </div>
@@ -629,14 +828,18 @@ function SocialLinksSection({ onChange }) {
 export default function AdminPage() {
   const [stats, setStats] = useState({
     users: 0,
+    unreadMessages: 0,
     unrepliedMessages: 0,
     pendingOrders: 0,
+    approvedOrders: 0,
+    rejectedOrders: 0,
+    completedOrders: 0,
     unreadChatThreads: 0,
     socialLinks: 0,
   })
 
   const refreshStats = useCallback(() => {
-    getAdminStats().then(setStats).catch(() => {})
+    getAdminStats().then((data) => setStats((prev) => ({ ...prev, ...data }))).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -661,12 +864,31 @@ export default function AdminPage() {
           <NavLink to="/admin/messages" className={({ isActive }) => `admin-nav-link ${isActive ? 'is-active' : ''}`}>
             <Mail size={16} />
             <span>Contact Messages</span>
-            {stats.unrepliedMessages > 0 && <span className="admin-nav-badge"><CountUp value={stats.unrepliedMessages} duration={650} /></span>}
+            {(stats.unreadMessages || 0) > 0
+              ? <span className="admin-nav-badge"><CountUp value={stats.unreadMessages} duration={650} /></span>
+              : <span className="admin-nav-count"><CountUp value={stats.messages || 0} duration={650} /></span>}
           </NavLink>
-          <NavLink to="/admin/orders" className={({ isActive }) => `admin-nav-link ${isActive ? 'is-active' : ''}`}>
+          <NavLink to="/admin/orders" end className={({ isActive }) => `admin-nav-link ${isActive ? 'is-active' : ''}`}>
             <ShoppingBag size={16} />
             <span>Website Orders</span>
-            {stats.pendingOrders > 0 && <span className="admin-nav-badge"><CountUp value={stats.pendingOrders} duration={650} /></span>}
+            {(stats.pendingOrders || 0) > 0
+              ? <span className="admin-nav-badge"><CountUp value={stats.pendingOrders} duration={650} /></span>
+              : <span className="admin-nav-count">0</span>}
+          </NavLink>
+          <NavLink to="/admin/orders/approved" className={({ isActive }) => `admin-nav-link ${isActive ? 'is-active' : ''}`}>
+            <ClipboardCheck size={16} />
+            <span>Approved Orders</span>
+            <span className="admin-nav-count"><CountUp value={stats.approvedOrders || 0} duration={650} /></span>
+          </NavLink>
+          <NavLink to="/admin/orders/rejected" className={({ isActive }) => `admin-nav-link ${isActive ? 'is-active' : ''}`}>
+            <XCircle size={16} />
+            <span>Rejected Orders</span>
+            <span className="admin-nav-count"><CountUp value={stats.rejectedOrders || 0} duration={650} /></span>
+          </NavLink>
+          <NavLink to="/admin/orders/completed" className={({ isActive }) => `admin-nav-link ${isActive ? 'is-active' : ''}`}>
+            <PackageCheck size={16} />
+            <span>Completed Orders</span>
+            <span className="admin-nav-count"><CountUp value={stats.completedOrders || 0} duration={650} /></span>
           </NavLink>
           <NavLink to="/admin/chat" className={({ isActive }) => `admin-nav-link ${isActive ? 'is-active' : ''}`}>
             <MessageCircle size={16} />
@@ -686,7 +908,10 @@ export default function AdminPage() {
           <Route index element={<Navigate to="/admin/users" replace />} />
           <Route path="users" element={<UsersSection />} />
           <Route path="messages" element={<MessagesSection onChange={refreshStats} />} />
-          <Route path="orders" element={<OrdersSection onChange={refreshStats} />} />
+          <Route path="orders" element={<OrdersSection mode="pending" onChange={refreshStats} />} />
+          <Route path="orders/approved" element={<OrdersSection mode="approved" onChange={refreshStats} />} />
+          <Route path="orders/rejected" element={<OrdersSection mode="rejected" onChange={refreshStats} />} />
+          <Route path="orders/completed" element={<OrdersSection mode="completed" onChange={refreshStats} />} />
           <Route path="chat" element={<AdminChatSection onChange={refreshStats} />} />
           <Route path="social" element={<SocialLinksSection onChange={refreshStats} />} />
           <Route path="*" element={<Navigate to="/admin/users" replace />} />

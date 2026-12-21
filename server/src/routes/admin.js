@@ -62,17 +62,37 @@ export default async function adminRoutes(app) {
     try {
       const [usersR, messagesR, ordersR, chatR, socialR] = await Promise.all([
         app.pg.query(`SELECT COUNT(*)::int AS total FROM users`),
-        app.pg.query(`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status != 'replied')::int AS pending FROM contact_messages`),
-        app.pg.query(`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status = 'new')::int AS pending FROM website_requests`),
-        app.pg.query(`SELECT COUNT(DISTINCT client_user_id)::int AS unread_threads FROM chat_messages WHERE sender_role = 'user' AND is_read_by_admin = FALSE`),
+        app.pg.query(`SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (WHERE status = 'new')::int AS unread,
+          COUNT(*) FILTER (WHERE status != 'replied')::int AS pending
+          FROM contact_messages`),
+        app.pg.query(`SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (WHERE status IN ('new', 'reviewing', 'quoted'))::int AS pending,
+          COUNT(*) FILTER (WHERE status IN ('approved', 'accepted'))::int AS approved,
+          COUNT(*) FILTER (WHERE status IN ('rejected', 'declined'))::int AS rejected,
+          COUNT(*) FILTER (WHERE status = 'completed')::int AS completed
+          FROM website_requests`),
+        app.pg.query(`SELECT COUNT(DISTINCT cm.client_user_id)::int AS unread_threads
+          FROM chat_messages cm
+          WHERE cm.sender_role = 'user' AND cm.is_read_by_admin = FALSE
+            AND EXISTS (
+              SELECT 1 FROM website_requests wr
+              WHERE wr.user_id = cm.client_user_id AND wr.status IN ('approved', 'accepted')
+            )`),
         app.pg.query(`SELECT COUNT(*)::int AS total FROM social_links`),
       ])
       return {
         users: usersR.rows[0].total,
         messages: messagesR.rows[0].total,
+        unreadMessages: messagesR.rows[0].unread,
         unrepliedMessages: messagesR.rows[0].pending,
         orders: ordersR.rows[0].total,
         pendingOrders: ordersR.rows[0].pending,
+        approvedOrders: ordersR.rows[0].approved,
+        rejectedOrders: ordersR.rows[0].rejected,
+        completedOrders: ordersR.rows[0].completed,
         unreadChatThreads: chatR.rows[0].unread_threads,
         socialLinks: socialR.rows[0].total,
       }
@@ -159,6 +179,67 @@ export default async function adminRoutes(app) {
     } catch (error) {
       app.log.error(error, 'Could not reply to contact message')
       return reply.code(503).send({ error: 'Could not send your reply.' })
+    }
+  })
+
+  app.patch('/admin/messages/:id/read', { preHandler: app.authenticate }, async (request, reply) => {
+    if (!ensureAdmin(request, reply)) return
+    const messageId = Number(request.params.id)
+    if (!Number.isInteger(messageId) || messageId <= 0) return reply.code(400).send({ error: 'Invalid message ID.' })
+    try {
+      const { rows } = await app.pg.query(
+        `UPDATE contact_messages
+         SET status = CASE WHEN status = 'new' THEN 'read' ELSE status END,
+             read_at = COALESCE(read_at, NOW())
+         WHERE id = $1
+         RETURNING id, status, read_at AS "readAt"`,
+        [messageId],
+      )
+      if (!rows[0]) return reply.code(404).send({ error: 'Contact message not found.' })
+      return { message: rows[0] }
+    } catch (error) {
+      app.log.error(error, 'Could not mark contact message read')
+      return reply.code(503).send({ error: 'Could not update message.' })
+    }
+  })
+
+  app.post('/admin/messages/read-all', { preHandler: app.authenticate }, async (request, reply) => {
+    if (!ensureAdmin(request, reply)) return
+    try {
+      const result = await app.pg.query(
+        `UPDATE contact_messages
+         SET status = 'read', read_at = NOW()
+         WHERE status = 'new'`,
+      )
+      return { ok: true, updated: result.rowCount }
+    } catch (error) {
+      app.log.error(error, 'Could not mark all messages read')
+      return reply.code(503).send({ error: 'Could not update messages.' })
+    }
+  })
+
+  app.delete('/admin/messages/:id', { preHandler: app.authenticate }, async (request, reply) => {
+    if (!ensureAdmin(request, reply)) return
+    const messageId = Number(request.params.id)
+    if (!Number.isInteger(messageId) || messageId <= 0) return reply.code(400).send({ error: 'Invalid message ID.' })
+    try {
+      const { rows } = await app.pg.query(`DELETE FROM contact_messages WHERE id = $1 RETURNING id`, [messageId])
+      if (!rows[0]) return reply.code(404).send({ error: 'Contact message not found.' })
+      return { ok: true, id: rows[0].id }
+    } catch (error) {
+      app.log.error(error, 'Could not delete contact message')
+      return reply.code(503).send({ error: 'Could not delete message.' })
+    }
+  })
+
+  app.delete('/admin/messages', { preHandler: app.authenticate }, async (request, reply) => {
+    if (!ensureAdmin(request, reply)) return
+    try {
+      const result = await app.pg.query(`DELETE FROM contact_messages`)
+      return { ok: true, deleted: result.rowCount }
+    } catch (error) {
+      app.log.error(error, 'Could not clear contact messages')
+      return reply.code(503).send({ error: 'Could not clear messages.' })
     }
   })
 
