@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#f4f6f9"/>
+  <rect width="220" height="900" fill="#121722"/>
+  <text x="42" y="70" fill="#fff" font-family="Arial,sans-serif" font-size="24" font-weight="700">orbit.</text>
+  <g fill="#9da8ba" font-family="Arial,sans-serif" font-size="15">
+    <text x="42" y="155">Overview</text><text x="42" y="210">Projects</text><text x="42" y="265">Teams</text>
+    <text x="42" y="320">My Tasks</text><text x="42" y="375" fill="#fff" font-weight="700">Master Cabin</text>
+  </g>
+  <text x="280" y="92" fill="#161d2a" font-family="Arial,sans-serif" font-size="42" font-weight="700">Master Cabin</text>
+  <text x="280" y="128" fill="#788398" font-family="Arial,sans-serif" font-size="16">Granular workspace permissions and theme controls</text>
+  <rect x="280" y="170" width="1064" height="650" rx="18" fill="#fff" stroke="#dde3ec"/>
+  <text x="320" y="230" fill="#161d2a" font-family="Arial,sans-serif" font-size="22" font-weight="700">Task rights</text>
+  <g fill="#788398" font-family="Arial,sans-serif" font-size="14">
+    <text x="320" y="275">Organization: Northstar Collective</text>
+    <text x="760" y="275">Scope: Organization-wide</text>
+  </g>
+  <g fill="#edf0f5"><rect x="320" y="310" width="984" height="72" rx="10"/><rect x="320" y="402" width="984" height="72" rx="10"/><rect x="320" y="494" width="984" height="72" rx="10"/><rect x="320" y="586" width="984" height="72" rx="10"/></g>
+  <g fill="#161d2a" font-family="Arial,sans-serif" font-size="15" font-weight="700">
+    <text x="350" y="352">Aarav Shah</text><text x="350" y="444">Maya Patel</text><text x="350" y="536">Noah Williams</text><text x="350" y="628">Rhea Desai</text>
+  </g>
+  <g fill="#788398" font-family="Arial,sans-serif" font-size="13">
+    <text x="350" y="370">Owner · Team leader</text><text x="350" y="462">Admin · Project lead</text><text x="350" y="554">Member · Designer</text><text x="350" y="646">Member · Developer</text>
+  </g>
+  <g fill="#fff" stroke="#ccd3df">
+    <rect x="800" y="328" width="28" height="28" rx="5"/><rect x="900" y="328" width="28" height="28" rx="5"/><rect x="1000" y="328" width="28" height="28" rx="5"/>
+    <rect x="800" y="420" width="28" height="28" rx="5"/><rect x="900" y="420" width="28" height="28" rx="5"/><rect x="1000" y="420" width="28" height="28" rx="5"/>
+  </g>
+  <g fill="#6d5dfc">
+    <rect x="805" y="333" width="18" height="18" rx="3"/><rect x="905" y="333" width="18" height="18" rx="3"/><rect x="1005" y="333" width="18" height="18" rx="3"/>
+    <rect x="805" y="425" width="18" height="18" rx="3"/><rect x="905" y="425" width="18" height="18" rx="3"/>
+  </g>
+  <g fill="#788398" font-family="Arial,sans-serif" font-size="13">
+    <text x="788" y="285">Create</text><text x="895" y="285">Edit</text><text x="990" y="285">Delete</text>
+  </g>
+  <rect x="320" y="710" width="180" height="48" rx="24" fill="#6d5dfc"/>
+  <text x="365" y="741" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700">Save rights</text>
+</svg>

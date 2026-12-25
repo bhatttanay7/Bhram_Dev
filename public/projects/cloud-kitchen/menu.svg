@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#f7f2e8"/>
+  <rect width="1440" height="86" fill="#173b32"/>
+  <text x="70" y="53" fill="#f7f2e8" font-family="Georgia, serif" font-size="34" font-weight="700">saffron &amp; stone</text>
+  <text x="70" y="170" fill="#c66f4d" font-family="Arial, sans-serif" font-size="14" letter-spacing="3">FRESH FROM OUR KITCHEN</text>
+  <text x="70" y="260" fill="#173b32" font-family="Georgia, serif" font-size="76">Made with care.</text>
+  <text x="70" y="330" fill="#c66f4d" font-family="Georgia, serif" font-size="76" font-style="italic">Made for you.</text>
+  <g fill="#e8dfcf">
+    <rect x="70" y="390" width="405" height="390" rx="18"/>
+    <rect x="517" y="390" width="405" height="390" rx="18"/>
+    <rect x="964" y="390" width="405" height="390" rx="18"/>
+  </g>
+  <g>
+    <rect x="70" y="390" width="405" height="210" rx="18" fill="#b7c5a1"/>
+    <rect x="517" y="390" width="405" height="210" rx="18" fill="#dbb49b"/>
+    <rect x="964" y="390" width="405" height="210" rx="18" fill="#8fae9a"/>
+  </g>
+  <g fill="#173b32" font-family="Georgia, serif" font-size="24" font-weight="700">
+    <text x="96" y="650">Roasted tomato rigatoni</text>
+    <text x="543" y="650">The garden, gathered</text>
+    <text x="990" y="650">Golden curry bowl</text>
+  </g>
+  <g fill="#c66f4d" font-family="Arial, sans-serif" font-size="18" font-weight="700">
+    <text x="96" y="704">$18.50</text><text x="543" y="704">$14.00</text><text x="990" y="704">$16.50</text>
+  </g>
+</svg>

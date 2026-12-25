@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#f4f6f9"/>
+  <rect width="220" height="900" fill="#121722"/>
+  <text x="42" y="70" fill="#fff" font-family="Arial,sans-serif" font-size="24" font-weight="700">orbit.</text>
+  <g fill="#9da8ba" font-family="Arial,sans-serif" font-size="15">
+    <text x="42" y="155">Overview</text><text x="42" y="210">Projects</text><text x="42" y="265">Teams</text>
+    <text x="42" y="320" fill="#fff" font-weight="700">My Tasks</text><text x="42" y="375">Notifications</text>
+  </g>
+  <text x="280" y="92" fill="#161d2a" font-family="Arial,sans-serif" font-size="42" font-weight="700">My Tasks</text>
+  <rect x="1240" y="50" width="130" height="50" rx="10" fill="#6d5dfc"/>
+  <text x="1272" y="82" fill="#fff" font-family="Arial,sans-serif" font-size="15" font-weight="700">+ New task</text>
+  <g font-family="Arial,sans-serif">
+    <text x="280" y="148" fill="#788398" font-size="13" font-weight="700">TO DO · 3</text>
+    <text x="700" y="148" fill="#788398" font-size="13" font-weight="700">IN PROGRESS · 2</text>
+    <text x="1120" y="148" fill="#788398" font-size="13" font-weight="700">DONE · 4</text>
+  </g>
+  <g>
+    <rect x="280" y="175" width="380" height="660" rx="16" fill="#edf0f5"/>
+    <rect x="700" y="175" width="380" height="660" rx="16" fill="#edf0f5"/>
+    <rect x="1120" y="175" width="250" height="660" rx="16" fill="#edf0f5"/>
+  </g>
+  <g>
+    <rect x="300" y="198" width="340" height="150" rx="12" fill="#fff"/><rect x="300" y="366" width="340" height="150" rx="12" fill="#fff"/><rect x="300" y="534" width="340" height="150" rx="12" fill="#fff"/>
+    <rect x="720" y="198" width="340" height="150" rx="12" fill="#fff"/><rect x="720" y="366" width="340" height="150" rx="12" fill="#fff"/>
+    <rect x="1140" y="198" width="210" height="150" rx="12" fill="#fff"/><rect x="1140" y="366" width="210" height="150" rx="12" fill="#fff"/><rect x="1140" y="534" width="210" height="150" rx="12" fill="#fff"/>
+  </g>
+  <g fill="#161d2a" font-family="Arial,sans-serif" font-size="18" font-weight="700">
+    <text x="322" y="242">Homepage wireframes</text><text x="322" y="410">Mobile navigation</text><text x="322" y="578">Campaign copy</text>
+    <text x="742" y="242">Build dashboard API</text><text x="742" y="410">Test team permissions</text>
+    <text x="1162" y="242">Brand discovery</text><text x="1162" y="410">Set up analytics</text><text x="1162" y="578">Kickoff review</text>
+  </g>
+  <g fill="#788398" font-family="Arial,sans-serif" font-size="13">
+    <text x="322" y="278">Northstar website · High</text><text x="322" y="446">Frontend · Medium</text><text x="322" y="614">Content · Low</text>
+    <text x="742" y="278">Project Orbit · High</text><text x="742" y="446">Security · High</text>
+  </g>
+  <g fill="#6d5dfc">
+    <circle cx="342" cy="318" r="18"/><circle cx="342" cy="486" r="18"/><circle cx="762" cy="318" r="18"/><circle cx="762" cy="486" r="18"/>
+  </g>
+</svg>

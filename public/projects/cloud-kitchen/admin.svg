@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#efe9dc"/>
+  <rect width="245" height="900" fill="#173b32"/>
+  <text x="44" y="72" fill="#f7f2e8" font-family="Georgia, serif" font-size="26" font-weight="700">saffron &amp; stone</text>
+  <g fill="#b9c8be" font-family="Arial, sans-serif" font-size="16">
+    <text x="48" y="180">Dashboard</text><text x="48" y="235">Menu</text><text x="48" y="290">People</text><text x="48" y="345">Orders</text><text x="48" y="400">Income</text>
+  </g>
+  <text x="310" y="95" fill="#173b32" font-family="Georgia, serif" font-size="54">A little kitchen, <tspan fill="#c66f4d" font-style="italic">organized.</tspan></text>
+  <g>
+    <rect x="310" y="150" width="330" height="190" rx="18" fill="#fffaf1"/>
+    <rect x="664" y="150" width="330" height="190" rx="18" fill="#fffaf1"/>
+    <rect x="1018" y="150" width="330" height="190" rx="18" fill="#fffaf1"/>
+  </g>
+  <g fill="#173b32" font-family="Georgia, serif" font-size="58" font-weight="700">
+    <text x="350" y="260">24</text><text x="704" y="260">08</text><text x="1058" y="260">Open</text>
+  </g>
+  <g fill="#718078" font-family="Arial, sans-serif" font-size="16">
+    <text x="350" y="300">Menu favourites</text><text x="704" y="300">On the order board</text><text x="1058" y="300">Kitchen is</text>
+  </g>
+  <rect x="310" y="390" width="1038" height="430" rx="22" fill="#173b32"/>
+  <text x="350" y="450" fill="#dce6dc" font-family="Arial, sans-serif" font-size="14" letter-spacing="3">ON THE PASS</text>
+  <g fill="#fffaf1">
+    <rect x="350" y="485" width="292" height="270" rx="14"/>
+    <rect x="666" y="485" width="292" height="270" rx="14"/>
+    <rect x="982" y="485" width="292" height="270" rx="14"/>
+  </g>
+</svg>

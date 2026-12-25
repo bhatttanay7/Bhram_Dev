@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#f4efe5"/>
+  <rect x="0" y="0" width="1440" height="86" fill="#173b32"/>
+  <text x="74" y="53" fill="#f7f2e8" font-family="Georgia, serif" font-size="34" font-weight="700">saffron &amp; stone</text>
+  <text x="1000" y="52" fill="#d9dfd5" font-family="Arial, sans-serif" font-size="16" letter-spacing="2">MENU  ABOUT  REVIEWS</text>
+  <circle cx="122" cy="145" r="4" fill="#c66f4d"/>
+  <text x="142" y="151" fill="#c66f4d" font-family="Arial, sans-serif" font-size="14" letter-spacing="3">A LITTLE JOY, DELIVERED</text>
+  <text x="74" y="300" fill="#173b32" font-family="Georgia, serif" font-size="92" font-weight="700">Good food.</text>
+  <text x="74" y="395" fill="#c66f4d" font-family="Georgia, serif" font-size="92" font-style="italic">Better days.</text>
+  <text x="78" y="458" fill="#66736c" font-family="Arial, sans-serif" font-size="20">Beautifully simple, thoughtfully sourced meals —</text>
+  <text x="78" y="488" fill="#66736c" font-family="Arial, sans-serif" font-size="20">made fresh in our kitchen and brought right to your door.</text>
+  <rect x="78" y="544" width="240" height="62" rx="31" fill="#c66f4d"/>
+  <text x="120" y="582" fill="#fff" font-family="Arial, sans-serif" font-size="17" font-weight="700">EXPLORE THE MENU  →</text>
+  <rect x="760" y="118" width="600" height="650" rx="300" fill="#d9a486"/>
+  <circle cx="1060" cy="430" r="230" fill="#fff8ed"/>
+  <circle cx="1060" cy="430" r="185" fill="#f4a86f"/>
+  <circle cx="1060" cy="430" r="128" fill="#fff4c9"/>
+  <path d="M930 430c70-90 170-75 260 0-70 94-178 108-260 0z" fill="#7c9b65"/>
+  <circle cx="990" cy="390" r="38" fill="#c54d3c"/>
+  <circle cx="1125" cy="390" r="44" fill="#e0b54b"/>
+  <circle cx="1090" cy="495" r="50" fill="#486d50"/>
+  <rect x="760" y="806" width="600" height="94" fill="#173b32"/>
+  <text x="806" y="850" fill="#f7f2e8" font-family="Georgia, serif" font-size="22">Fresh, always.</text>
+  <text x="806" y="878" fill="#b9c8be" font-family="Arial, sans-serif" font-size="14">Never from a freezer.</text>
+</svg>
