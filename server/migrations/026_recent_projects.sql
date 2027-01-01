@@ -192,7 +192,6 @@ Candidates and administrators receive notifications for requests, schedule chang
   $gaming_flow$The React client uses Vite and React Router to render player, host, community, and administrator screens. An Express API handles account, profile, competition, social, and feedback operations, while PostgreSQL persists application data. JWT authentication and bcryptjs password hashing protect account flows; the API applies same-origin requests by default and supports explicitly configured cross-origin clients. In production, Express serves both the built frontend and API. A service worker precaches the app shell and offers an offline connection page.$gaming_flow$,
   'Frontend: React, React Router, Vite, Tailwind CSS, Lucide icons, and a PWA service worker. Backend: Node.js, Express, JWT, and bcryptjs. Database: PostgreSQL with additive migrations. Hosting: one Render web service serving the built client and API.',
   $gaming_challenges$The platform combines public-facing competition features, private account data, community interactions, and administrative tools. These areas are kept in separate route and navigation groups, with protected routes checking the signed-in account before rendering workspace pages. The API uses additive, non-destructive schema migrations so a service restart updates existing database structures without resetting stored community data.$gaming_challenges$,
-  ARRAY[
   ARRAY[]::TEXT[],
   '[
     {"label":"Competition types","value":"2"},
